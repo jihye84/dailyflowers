@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<script>
+/* 카카오톡·네이버·페이스북·인스타그램 등 인앱 브라우저에서 열리면 기본 브라우저로 다시 열기 */
+(function () {
+  var ua = navigator.userAgent || '';
+  var url = location.href;
+  var inApp = /KAKAOTALK|NAVER\(inapp|FBAN|FBAV|FB_IAB|Instagram|Line\/|DaumApps|everytimeApp|wv\)/i.test(ua);
+  if (/KAKAOTALK/i.test(ua)) { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url); return; }
+  if (/Line\//i.test(ua) && url.indexOf('openExternalBrowser=1') < 0) {
+    location.href = url + (url.indexOf('?') < 0 ? '?' : '&') + 'openExternalBrowser=1'; return;
+  }
+  if (!inApp) return;
+  if (/Android/i.test(ua)) {
+    location.href = 'intent://' + url.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end'; return;
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    var box = document.createElement('div');
+    box.setAttribute('role', 'dialog');
+    box.style.cssText = 'position:fixed;inset:0;z-index:99;background:rgba(13,17,32,.94);color:#eef0f8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;font:15px/1.6 system-ui,sans-serif';
+    box.innerHTML = '<strong style="font-size:18px">사파리에서 열어 주세요</strong>' +
+      '<span>이 앱 안의 브라우저에서는 일부 기능이 제대로 작동하지 않을 수 있어요.<br>⋯ 메뉴에서 <b>Safari로 열기</b>를 눌러 주세요.</span>' +
+      '<button id="copyUrl" style="font:inherit;padding:10px 18px;border-radius:999px;border:0;background:#eef0f8;color:#0d1120">주소 복사</button>' +
+      '<button id="stayHere" style="font:inherit;background:none;border:0;color:#9aa3c0;text-decoration:underline">그냥 여기서 보기</button>';
+    document.body.appendChild(box);
+    document.getElementById('copyUrl').onclick = function () {
+      var b = this;
+      (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(
+        function () { b.textContent = '복사했어요'; }, function () { prompt('주소를 복사하세요', url); });
+    };
+    document.getElementById('stayHere').onclick = function () { box.remove(); };
+  });
+})();
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>꽃 일력 · 366일</title>
+<meta name="claude:search" content="날짜마다 그 무렵 우리나라에서 볼 수 있는 꽃이나 식물 한 가지를 보여 주는 366일 만년 일력입니다. 종이 일력처럼 생긴 카드에 날짜, 꽃 이름, 학명, 볼 수 있는 곳과 짧은 소개가 나옵니다. 화살표나 밀기로 하루씩 넘기고, 달력에서 날짜를 고를 수 있습니다. 탄생화 달력, 꽃 달력이라고도 합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f8ece8; --paper:#fffdf9; --ink:#2b2622; --soft:#7a6f66; --accent:#c0566e; --tint:#f6dde2;
+    --serif:'Gowun Batang','Nanum Myeongjo','AppleMyungjo','Batang',serif;
+    --sans:system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  }
+  body[data-season="여름"]{--bg:#e6efe3;--accent:#3f7a52;--tint:#d9ead8}
+  body[data-season="가을"]{--bg:#f3e8da;--accent:#a8612a;--tint:#f1dfc9}
+  body[data-season="겨울"]{--bg:#e3eaf0;--accent:#46607a;--tint:#d8e2ec}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);
+    display:flex;flex-direction:column;align-items:center;
+    height:100dvh;padding:max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom));
+    transition:background .6s;-webkit-tap-highlight-color:transparent;user-select:none}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+  header{width:100%;max-width:820px;display:flex;align-items:center;justify-content:space-between;
+    height:clamp(40px,6dvh,56px);flex:none}
+  header h1{font-family:var(--serif);font-weight:700;font-size:clamp(15px,2.3dvh,22px);letter-spacing:.08em;color:var(--accent)}
+  .iconbtn{min-width:48px;height:48px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:6px;
+    padding:0 14px;background:var(--paper);box-shadow:0 1px 3px rgba(0,0,0,.08);font-size:clamp(14px,1.9dvh,18px)}
+
+  main{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;gap:16px;padding:10px 0}
+  .card{position:relative;height:100%;max-height:900px;width:min(100%,calc(100dvh * .62),620px);
+    background:var(--paper);border-radius:6px 6px 14px 14px;box-shadow:0 10px 30px rgba(60,40,30,.12),0 2px 4px rgba(0,0,0,.05);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+    padding:clamp(18px,4dvh,44px) clamp(18px,5%,40px) clamp(16px,3.5dvh,36px);overflow:hidden}
+  .card::before{content:"";position:absolute;top:0;left:0;right:0;height:clamp(10px,1.6dvh,16px);
+    background:repeating-linear-gradient(90deg,var(--accent) 0 2px,transparent 2px 14px);opacity:.25}
+  .month{font-family:var(--serif);font-size:clamp(16px,2.8dvh,28px);color:var(--accent);letter-spacing:.1em;margin-top:clamp(4px,1dvh,10px)}
+  .day{font-family:var(--serif);font-weight:700;font-size:clamp(64px,17dvh,190px);line-height:1;color:var(--accent);margin:.04em 0 .02em}
+  .wday{font-size:clamp(13px,1.9dvh,19px);color:var(--soft);letter-spacing:.2em}
+  .rule{width:40%;height:1px;background:var(--accent);opacity:.3;margin:clamp(12px,3dvh,32px) 0}
+  .name{font-family:var(--serif);font-weight:700;font-size:clamp(30px,6.4dvh,68px);line-height:1.2;word-break:keep-all;text-wrap:balance}
+  .sci{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:clamp(13px,1.9dvh,19px);color:var(--soft);margin-top:.5em;
+    max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chips{display:flex;gap:8px;margin-top:clamp(10px,2.2dvh,22px);flex-wrap:nowrap}
+  .chip{font-size:clamp(13px,1.8dvh,18px);padding:.25em .8em;border-radius:999px;background:var(--tint);color:var(--accent);white-space:nowrap}
+  .chip.kind{background:transparent;border:1px solid var(--accent)}
+  .desc{font-family:var(--serif);font-size:clamp(16px,2.7dvh,27px);line-height:1.65;margin-top:clamp(12px,2.8dvh,30px);
+    word-break:keep-all;text-wrap:pretty;max-width:22em;
+    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .note{position:absolute;left:0;right:0;bottom:clamp(10px,2.2dvh,24px);font-size:clamp(11px,1.5dvh,14px);color:var(--soft);opacity:.8}
+  .card.flipL{animation:inL .35s ease}
+  .card.flipR{animation:inR .35s ease}
+  @keyframes inL{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+  @keyframes inR{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.card.flipL,.card.flipR{animation:none}}
+
+  nav.bar{flex:none;display:flex;gap:12px;align-items:center;justify-content:center;height:clamp(56px,8dvh,80px)}
+  .nav{width:clamp(56px,8dvh,76px);height:clamp(56px,8dvh,76px);border-radius:999px;background:var(--paper);
+    box-shadow:0 2px 6px rgba(0,0,0,.08);font-size:clamp(24px,3.6dvh,34px);color:var(--accent);display:flex;align-items:center;justify-content:center}
+  .today{height:clamp(48px,6.4dvh,64px);padding:0 1.4em;border-radius:999px;background:var(--accent);color:#fff;
+    font-size:clamp(15px,2.1dvh,20px);font-weight:600}
+  .today[disabled]{opacity:.35;cursor:default}
+  .side{display:none}
+  @media (min-aspect-ratio:16/10) and (min-width:1000px){
+    nav.bar .nav{display:none}
+    .side{display:flex}
+  }
+
+  /* 서랍: 달력 */
+  .drawer{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:rgba(30,25,20,.35);
+    opacity:0;pointer-events:none;transition:opacity .25s}
+  .drawer.open{opacity:1;pointer-events:auto}
+  .sheet{background:var(--paper);border-radius:16px;width:min(94vw,820px);height:min(94dvh,720px);
+    display:flex;flex-direction:column;padding:clamp(12px,2.2dvh,22px);gap:clamp(8px,1.4dvh,14px)}
+  .sheet-top{display:flex;align-items:center;justify-content:space-between;flex:none}
+  .sheet-top b{font-family:var(--serif);font-size:clamp(16px,2.4dvh,22px);color:var(--accent)}
+  .months{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;flex:none}
+  .months button{height:clamp(36px,5dvh,48px);border-radius:10px;background:var(--tint);font-size:clamp(13px,1.9dvh,17px)}
+  .months button.on{background:var(--accent);color:#fff}
+  .days{flex:1;min-height:0;display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:1fr;gap:4px}
+  .days button{min-width:0;min-height:0;border-radius:8px;border:1px solid rgba(0,0,0,.06);display:flex;flex-direction:column;
+    align-items:center;justify-content:center;padding:2px 1px;overflow:hidden}
+  .days button .n{font-weight:700;font-size:clamp(12px,1.9dvh,17px);color:var(--accent)}
+  .days button .f{font-family:var(--serif);font-size:clamp(11px,1.7dvh,16px);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  @media (max-width:600px){.days{grid-template-columns:repeat(5,1fr)}}
+  .days button.on{background:var(--accent)} .days button.on *{color:#fff}
+  .days button.now{outline:2px solid var(--accent);outline-offset:-2px}
+  .legend{flex:none;font-size:clamp(11px,1.5dvh,13px);color:var(--soft);text-align:center;word-break:keep-all}
+</style>
+</head>
+<body data-season="봄">
+<header>
+  <h1>꽃 일력</h1>
+  <button class="iconbtn" id="openCal" aria-label="달력 열기">📅 달력</button>
+</header>
+
+<main id="stage">
+  <button class="nav side" id="prevS" aria-label="어제">‹</button>
+  <article class="card" id="card" aria-live="polite">
+    <div class="month" id="month"></div>
+    <div class="day" id="day"></div>
+    <div class="wday" id="wday"></div>
+    <div class="rule"></div>
+    <div class="name" id="name"></div>
+    <div class="sci" id="sci"></div>
+    <div class="chips"><span class="chip" id="place"></span><span class="chip kind" id="kind"></span></div>
+    <p class="desc" id="desc"></p>
+    <div class="note" id="note">서울·중부 기준 · 피는 때는 해마다 조금씩 달라요</div>
+  </article>
+  <button class="nav side" id="nextS" aria-label="내일">›</button>
+</main>
+
+<nav class="bar">
+  <button class="nav" id="prev" aria-label="어제">‹</button>
+  <button class="today" id="goToday">오늘</button>
+  <button class="nav" id="next" aria-label="내일">›</button>
+</nav>
+
+<div class="drawer" id="drawer" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-label="날짜 고르기">
+    <div class="sheet-top"><b>날짜 고르기</b><button class="iconbtn" id="closeCal" aria-label="닫기">✕</button></div>
+    <div class="months" id="months"></div>
+    <div class="days" id="days"></div>
+    <div class="legend">중부는 서울 둘레, 남부·제주는 그 지역,<br>실내·꽃시장은 겨울에 집 안과 꽃시장에서 보는 꽃이에요.</div>
+  </div>
+</div>
+
+<script>
+// 이름|학명|장소|보는 것|한 줄 소개   (장소: 중부·남부·제주·실내·꽃시장)
+const MONTHS = [
+// 1월
+[
+"세복수초|Adonis multiflora|제주|꽃|새해 첫머리, 제주 숲에서 눈을 뚫고 노란 꽃을 피워요.",
+"납매|Chimonanthus praecox|남부|꽃|한겨울 마른 가지에 밀랍 같은 노란 꽃이 달리고 향이 짙어요.",
+"떡갈나무|Quercus dentata|중부|마른 잎|마른 잎을 떨구지 않고 겨우내 매단 채 바람 소리를 내요.",
+"심비디움|Cymbidium hybrids|실내|꽃|겨울에서 봄 사이 꽃대를 올려 설 선물로 사랑받는 서양란이에요.",
+"만년청|Rohdea japonica|남부|열매|늘푸른 잎 사이에 빨간 열매가 겨울 내내 달려 있어요.",
+"만병초|Rhododendron brachycarpum|중부|잎|높은 산에 살며, 추운 날엔 잎을 둥글게 말아 아래로 늘어뜨려요.",
+"느티나무|Zelkova serrata|중부|겨울나무|잎을 다 떨군 뒤에야 마을을 지켜 온 큰 가지의 짜임이 드러나요.",
+"크리스마스로즈|Helleborus|실내|꽃|추위 속에서 고개 숙인 꽃을 피우는 헬레보루스 무리예요.",
+"식나무|Aucuba japonica|남부|열매|그늘진 숲에서 윤나는 잎과 빨간 열매로 겨울을 밝혀요.",
+"미나리|Oenanthe javanica|남부|잎|찬물 논에서 자란 겨울 미나리는 향이 짙고 줄기가 아삭해요.",
+"굴거리나무|Daphniphyllum macropodum|남부|잎|추운 날엔 긴 잎을 축 늘어뜨렸다가 날이 풀리면 다시 들어요.",
+"아마릴리스|Hippeastrum|실내|꽃|굵은 꽃대 끝에 나팔 모양 큰 꽃이 여러 송이 피어요.",
+"콩|Glycine max|중부|씨앗|삶아 찧은 콩으로 메주를 띄워 정월에 장을 담가요.",
+"감탕나무|Ilex integra|남부|열매|바닷가 숲의 늘푸른나무로, 겨울에 빨간 열매가 익어요.",
+"으아리|Clematis terniflora var. mandshurica|중부|씨앗|씨마다 하얀 깃털이 달려 겨울 덤불을 솜처럼 덮어요.",
+"보세란|Cymbidium sinense|실내|꽃|설 무렵 꽃을 피워 그윽한 향을 내는 동양란이에요.",
+"돈나무|Pittosporum tobira|남부|씨앗|벌어진 열매 속 끈적한 주홍 씨앗이 겨울 새를 불러요.",
+"벼|Oryza sativa|중부|볏짚|추수 끝난 논의 볏짚은 지붕과 새끼줄, 소 먹이로 겨울을 났어요.",
+"칼랑코에|Kalanchoe blossfeldiana|실내|꽃|낮이 짧아지면 꽃눈을 만들어 겨울 창가를 물들이는 다육식물이에요.",
+"꽝꽝나무|Ilex crenata|남부|열매|불에 넣으면 꽝꽝 소리를 낸다는 늘푸른나무로, 검은 열매가 달려요.",
+"물억새|Miscanthus sacchariflorus|중부|이삭|물가를 따라 은빛 이삭이 겨울바람에 흩날려요.",
+"프리뮬러|Primula × polyantha|실내|꽃|한겨울 꽃집 앞을 알록달록 채우는 앵초 무리예요.",
+"참빗살나무|Euonymus hamiltonianus|중부|열매|분홍 열매껍질이 갈라지며 주홍 씨앗이 드러나요.",
+"군자란|Clivia miniata|실내|꽃|두꺼운 잎 사이로 주황 꽃송이가 둥글게 모여 피어요.",
+"개쑥갓|Senecio vulgaris|남부|꽃|따뜻한 길가에선 한겨울에도 작은 노란 꽃을 피우는 풀이에요.",
+"히아신스|Hyacinthus orientalis|실내|꽃|물컵에 구근을 얹어 키우면 겨울에 향기로운 꽃이 피어요.",
+"호접란|Phalaenopsis|실내|꽃|나비가 줄지어 앉은 듯한 꽃이 오래 피어 있는 서양란이에요.",
+"스위트피|Lathyrus odoratus|꽃시장|꽃|나비 모양 꽃잎이 하늘거리고 달콤한 향이 나요.",
+"사랑초|Oxalis triangularis|실내|꽃|보랏빛 세모 잎이 밤이면 접히고, 연분홍 꽃이 피어요.",
+"아잘레아|Rhododendron simsii|실내|꽃|겨울 화분으로 사랑받는 서양철쭉으로, 겹꽃이 소담해요.",
+"시네라리아|Pericallis × hybrida|실내|꽃|파랑·자주·분홍 꽃이 둥근 다발로 피는 겨울 화분 꽃이에요."
+],
+// 2월
+[
+"봄동|Brassica rapa|남부|잎|겨울 밭에 납작 엎드려 자란 배추로, 달고 고소해요.",
+"큰개불알풀|Veronica persica|남부|꽃|봄까치꽃이라고도 불리며, 볕 드는 곳에 하늘색 꽃이 피어요.",
+"냉이|Capsella bursa-pastoris|중부|뿌리잎|언 땅에 잎을 둥글게 펼쳐 겨울을 나고, 뿌리가 향긋해요.",
+"매실나무|Prunus mume|남부|꽃|추위가 덜 가신 이른 봄, 매화가 먼저 피어 봄을 알려요.",
+"갯버들|Salix gracilistyla|중부|꽃|버들강아지라 불리는 보송한 은빛 꽃이삭이 개울가에 돋아요.",
+"백서향|Daphne kiusiana|제주|꽃|제주 숲속에서 흰 꽃이 모여 피고 향이 멀리 퍼져요.",
+"쑥|Artemisia indica|남부|새순|볕 바른 둑에서 가장 먼저 올라오는 봄나물이에요.",
+"광대나물|Lamium amplexicaule|남부|꽃|층층이 둘린 잎 위로 분홍 꽃이 고개를 내밀어요.",
+"유채|Brassica napus|제주|꽃|제주 들판을 노랗게 덮으며 가장 먼저 봄을 열어요.",
+"오리나무|Alnus japonica|중부|꽃|잎이 나기 전 가지마다 꼬리 같은 수꽃이삭이 늘어져요.",
+"프리지아|Freesia|꽃시장|꽃|향이 좋아 졸업식 꽃다발에 자주 쓰이는 노란 꽃이에요.",
+"별꽃|Stellaria media|남부|꽃|꽃잎 끝이 깊게 갈라져 별처럼 보이는 아주 작은 흰 꽃이에요.",
+"보리|Hordeum vulgare|중부|싹|가을에 뿌린 보리가 겨울을 견디고, 보리밟기로 뿌리를 다져요.",
+"변산바람꽃|Eranthis byunsanensis|남부|꽃|변산반도에서 처음 찾은 우리 꽃으로, 눈 녹은 숲에 흰 꽃이 피어요.",
+"호두나무|Juglans regia|중부|열매|정월 대보름에 부럼으로 깨물어 한 해 건강을 빌어요.",
+"라넌큘러스|Ranunculus asiaticus|꽃시장|꽃|얇은 꽃잎이 수십 겹 포개져 둥근 공처럼 피어요.",
+"복수초|Adonis amurensis|중부|꽃|쌓인 눈을 녹이며 노란 꽃을 피워 얼음새꽃이라고도 해요.",
+"앉은부채|Symplocarpus renifolius|중부|꽃|스스로 열을 내어 언 땅을 녹이고 자줏빛 불염포를 올려요.",
+"아네모네|Anemone coronaria|꽃시장|꽃|검은 꽃술을 빨강·파랑·흰 꽃잎이 둘러싸요.",
+"풍년화|Hamamelis japonica|중부|꽃|잎보다 먼저 리본 같은 노란 꽃잎이 가지를 덮어요.",
+"덴드로비움|Dendrobium|실내|꽃|마디진 줄기를 따라 꽃이 줄지어 피는 서양란이에요.",
+"금어초|Antirrhinum majus|꽃시장|꽃|꽃을 옆에서 누르면 금붕어 입처럼 벌어져요.",
+"고로쇠나무|Acer pictum|중부|수액|얼었다 녹기를 되풀이하는 이른 봄, 줄기에서 달큰한 수액이 올라와요.",
+"개암나무|Corylus heterophylla|중부|꽃|길게 늘어진 수꽃이삭 옆에 아주 작은 빨간 암꽃이 숨어 있어요.",
+"서향|Daphne odora|남부|꽃|천리향이라고도 불릴 만큼 향이 진한 분홍빛 꽃이에요.",
+"영춘화|Jasminum nudiflorum|남부|꽃|봄을 맞는다는 이름처럼, 늘어진 초록 가지에 노란 꽃이 피어요.",
+"거베라|Gerbera jamesonii|꽃시장|꽃|해바라기를 닮은 동그란 꽃이 갖가지 색으로 피어요.",
+"알스트로메리아|Alstroemeria|꽃시장|꽃|꽃잎 안쪽에 붓으로 찍은 듯한 줄무늬가 있어요.",
+"안개꽃|Gypsophila paniculata|꽃시장|꽃|자잘한 흰 꽃이 안개처럼 퍼져 꽃다발을 감싸요."
+],
+// 3월
+[
+"너도바람꽃|Eranthis stellata|중부|꽃|이른 봄 산골짜기 낙엽 사이로 작은 흰 꽃을 내밀어요.",
+"쇠뜨기|Equisetum arvense|중부|생식줄기|뱀밥이라 불리는 연갈색 줄기가 먼저 올라와 포자를 날려요.",
+"노루귀|Hepatica asiatica|중부|꽃|솜털 덮인 꽃대가 노루 귀를 닮았고, 꽃이 진 뒤 잎이 나와요.",
+"흰털괭이눈|Chrysosplenium barbatum|중부|꽃|계곡 물가에서 연노랑 꽃과 흰 털 덮인 잎이 어우러져요.",
+"산자고|Tulipa edulis|남부|꽃|우리 산에 나는 야생 튤립으로, 흰 꽃잎에 자줏빛 줄이 있어요.",
+"회양목|Buxus koreana|중부|꽃|울타리로 흔한 늘푸른나무로, 작은 연노랑 꽃에 벌이 모여요.",
+"꽃다지|Draba nemorosa|중부|꽃|논둑과 밭둑에 좁쌀 같은 노란 꽃이 다닥다닥 피어요.",
+"사스레피나무|Eurya japonica|남부|꽃|가지 아래에 작은 종 모양 꽃이 줄지어 달리고 냄새가 독특해요.",
+"크로커스|Crocus vernus|중부|꽃|땅에 붙어 피는 컵 모양 꽃으로, 화단에서 가장 먼저 피어요.",
+"보춘화|Cymbidium goeringii|남부|꽃|봄을 알린다는 이름의 우리 춘란으로, 연둣빛 꽃이 피어요.",
+"산수유|Cornus officinalis|중부|꽃|잎보다 먼저 노란 꽃이 가지마다 자잘하게 터져요.",
+"생강나무|Lindera obtusiloba|중부|꽃|산에서 가장 먼저 노란 꽃을 피우고, 가지를 꺾으면 생강 냄새가 나요.",
+"중의무릇|Gagea lutea|중부|꽃|숲 가장자리에 별 모양 노란 꽃이 작게 피어요.",
+"히어리|Corylopsis coreana|중부|꽃|우리나라에만 사는 나무로, 연노랑 꽃송이가 초롱처럼 늘어져요.",
+"올괴불나무|Lonicera praeflorens|중부|꽃|잎보다 먼저 연분홍 꽃이 아래를 향해 피고 빨간 꽃밥이 보여요.",
+"길마가지나무|Lonicera harae|중부|꽃|흰 꽃 두 송이가 나란히 피고 향기가 은은해요.",
+"서양민들레|Taraxacum officinale|중부|꽃|볕 드는 곳 어디서나 노란 꽃과 솜털 씨를 볼 수 있어요.",
+"팬지|Viola × wittrockiana|중부|꽃|사람 얼굴 같은 무늬가 있어 봄 화단을 가장 먼저 채워요.",
+"만리화|Forsythia ovata|중부|꽃|개나리와 닮은 우리 특산 나무로, 꽃이 조금 더 일찍 피어요.",
+"큰괭이밥|Oxalis obtriangulata|중부|꽃|숲속에서 흰 꽃잎에 자줏빛 줄이 있는 꽃이 피어요.",
+"미선나무|Abeliophyllum distichum|중부|꽃|우리나라에만 사는 나무로, 열매가 둥근 부채(미선)를 닮았어요.",
+"제비꽃|Viola mandshurica|중부|꽃|제비가 돌아올 무렵 보랏빛 꽃이 길가에 피어요.",
+"남산제비꽃|Viola chaerophylloides|중부|꽃|잎이 잘게 갈라진 제비꽃으로, 흰 꽃에서 향이 나요.",
+"개나리|Forsythia koreana|중부|꽃|노란 꽃이 늘어진 가지를 따라 줄지어 피어 봄을 알려요.",
+"목련|Magnolia kobus|중부|꽃|우리 산에 나는 목련으로, 꽃잎이 가늘고 꽃 아래 어린잎이 하나 붙어요.",
+"진달래|Rhododendron mucronulatum|중부|꽃|잎보다 먼저 연분홍 꽃이 산을 물들이고, 꽃잎으로 화전을 부쳐요.",
+"백목련|Magnolia denudata|중부|꽃|큼직한 흰 꽃봉오리가 붓끝처럼 북쪽을 향해 피기 시작해요.",
+"양지꽃|Potentilla fragarioides var. major|중부|꽃|이름처럼 볕 바른 땅에 노란 꽃이 낮게 피어요.",
+"살구나무|Prunus armeniaca|중부|꽃|연분홍 꽃이 피면 꽃받침이 뒤로 젖혀져요.",
+"나팔수선화|Narcissus pseudonarcissus|중부|꽃|가운데 덧꽃부리가 나팔처럼 길게 튀어나와요.",
+"현호색|Corydalis remota|중부|꽃|숲 바닥에 파랗고 보랏빛인 꽃이 새처럼 줄지어 피어요."
+],
+// 4월
+[
+"자두나무|Prunus salicina|중부|꽃|흰 꽃이 잎보다 먼저 가지를 하얗게 덮어요.",
+"앵두나무|Prunus tomentosa|중부|꽃|우물가에 심던 나무로, 흰 꽃 뒤에 빨간 앵두가 열려요.",
+"할미꽃|Pulsatilla koreana|중부|꽃|털 덮인 꽃이 고개를 숙이고, 씨에 달린 흰 털이 할머니 머리 같아요.",
+"왕벚나무|Prunus × yedoensis|중부|꽃|잎보다 꽃이 먼저 피어 거리를 연분홍 구름으로 만들어요.",
+"꿩의바람꽃|Anemone raddeana|중부|꽃|가는 흰 꽃잎 여러 장이 볕이 들 때만 활짝 펴져요.",
+"얼레지|Erythronium japonicum|중부|꽃|자줏빛 꽃잎을 한껏 뒤로 젖히고, 잎에 얼룩무늬가 있어요.",
+"명자나무|Chaenomeles speciosa|중부|꽃|가시 돋은 가지에 붉은 꽃이 다닥다닥 피어요.",
+"복사나무|Prunus persica|중부|꽃|진분홍 복사꽃이 피면 무릉도원이라는 말이 떠올라요.",
+"꽃마리|Trigonotis peduncularis|중부|꽃|말려 있던 꽃대가 풀리며 쌀알만 한 하늘색 꽃이 피어요.",
+"깽깽이풀|Jeffersonia dubia|중부|꽃|잎보다 먼저 연보랏빛 꽃이 피는 귀한 우리 꽃이에요.",
+"배나무|Pyrus pyrifolia|중부|꽃|흰 꽃 한가운데 자줏빛 꽃밥이 박혀 있어요.",
+"자목련|Magnolia liliiflora|중부|꽃|겉은 짙은 자주, 속은 연한 꽃잎이 길쭉하게 피어요.",
+"개별꽃|Pseudostellaria heterophylla|중부|꽃|숲 가장자리에 흰 별 같은 꽃이 피고, 뿌리는 태자삼이라 불려요.",
+"귀룽나무|Prunus padus|중부|꽃|산골짜기에서 가장 먼저 잎을 내고 흰 꽃송이가 늘어져요.",
+"산벚나무|Prunus sargentii|중부|꽃|붉은 새잎과 연분홍 꽃이 함께 나와 산자락을 물들여요.",
+"처녀치마|Heloniopsis koreana|중부|꽃|땅에 퍼진 잎이 치마 같고, 가운데서 보랏빛 꽃이 올라와요.",
+"박태기나무|Cercis chinensis|중부|꽃|줄기에 바로 붙은 진분홍 꽃이 밥알처럼 다닥다닥해요.",
+"튤립|Tulipa gesneriana|중부|꽃|컵 모양 꽃이 갖가지 색으로 봄 화단을 채워요.",
+"동의나물|Caltha palustris|중부|꽃|산골 물가에 반짝이는 노란 꽃이 피어요.",
+"무스카리|Muscari armeniacum|중부|꽃|작은 항아리 같은 보라 꽃이 포도송이처럼 모여요.",
+"황매화|Kerria japonica|중부|꽃|초록 가지에 샛노란 꽃이 피어요.",
+"봄맞이|Androsace umbellata|중부|꽃|양지바른 풀밭에 작은 흰 꽃이 우산살처럼 퍼져 피어요.",
+"앵초|Primula sieboldii|중부|꽃|물가 숲에 분홍 꽃이 둥글게 모여 피는 우리 앵초예요.",
+"꽃잔디|Phlox subulata|중부|꽃|땅을 덮으며 분홍 꽃이 융단처럼 깔려요.",
+"조팝나무|Spiraea prunifolia f. simpliciflora|중부|꽃|가는 가지에 튀긴 좁쌀 같은 흰 꽃이 줄줄이 붙어요.",
+"사과나무|Malus pumila|중부|꽃|분홍 꽃봉오리가 벌어지면서 흰 꽃이 돼요.",
+"수수꽃다리|Syringa oblata var. dilatata|중부|꽃|우리 라일락으로, 연보라 꽃송이에서 진한 향이 나요.",
+"족도리풀|Asarum sieboldii|중부|꽃|잎 아래 땅바닥에 족두리 모양 자줏빛 꽃이 숨어 피어요.",
+"금낭화|Lamprocapnos spectabilis|중부|꽃|휘어진 꽃대에 하트 모양 분홍 꽃이 줄지어 매달려요.",
+"철쭉|Rhododendron schlippenbachii|중부|꽃|잎과 함께 연분홍 큰 꽃이 피어 산 능선을 물들여요."
+],
+// 5월
+[
+"모란|Paeonia × suffruticosa|중부|꽃|꽃 중의 왕이라 불리며, 큼직한 꽃이 나무에 피어요.",
+"산철쭉|Rhododendron yedoense f. poukhanense|중부|꽃|물가와 산에 진분홍 꽃이 무리 지어 피어요.",
+"각시붓꽃|Iris rossii|중부|꽃|한 뼘도 안 되는 작은 붓꽃으로, 보랏빛이 선명해요.",
+"병꽃나무|Weigela subsessilis|중부|꽃|병을 닮은 길쭉한 꽃이 노랗게 피었다가 붉게 변해요.",
+"애기똥풀|Chelidonium majus var. asiaticum|중부|꽃|줄기를 꺾으면 노란 즙이 나와 이런 이름이 붙었어요.",
+"등나무|Wisteria floribunda|중부|꽃|그늘시렁에 보랏빛 꽃송이가 길게 늘어져요.",
+"은방울꽃|Convallaria keiskei|중부|꽃|넓은 잎 사이에 방울 같은 흰 꽃이 줄지어 달려요.",
+"카네이션|Dianthus caryophyllus|꽃시장|꽃|어버이날 가슴에 달아 드리는 꽃이에요.",
+"매발톱꽃|Aquilegia buergeriana var. oxysepala|중부|꽃|꽃 뒤로 뻗은 꿀주머니가 매의 발톱처럼 굽었어요.",
+"오동나무|Paulownia coreana|중부|꽃|큰 나무 끝에 연보라 종 모양 꽃이 무더기로 피어요.",
+"둥굴레|Polygonatum odoratum var. pluriflorum|중부|꽃|휘어진 줄기 아래로 흰 종 모양 꽃이 매달려요.",
+"쪽동백나무|Styrax obassia|중부|꽃|넓은 잎 아래 흰 꽃이 긴 송이로 늘어져요.",
+"큰꽃으아리|Clematis patens|중부|꽃|덩굴에 손바닥만 한 흰 꽃이 피어요.",
+"이팝나무|Chionanthus retusus|중부|꽃|흰 꽃이 나무를 덮으면 쌀밥을 수북이 담은 것 같아요.",
+"노린재나무|Symplocos sawafutagi|중부|꽃|흰 꽃이 구름처럼 피고, 태운 재로 노란 물을 들였대요.",
+"아까시나무|Robinia pseudoacacia|중부|꽃|흰 꽃송이가 늘어지고 달콤한 향에 꿀벌이 몰려요.",
+"불두화|Viburnum opulus f. hydrangeoides|중부|꽃|부처님 머리를 닮은 둥근 흰 꽃송이가 피어요.",
+"팥배나무|Sorbus alnifolia|중부|꽃|흰 꽃이 피고 가을엔 팥알 같은 빨간 열매가 열려요.",
+"토끼풀|Trifolium repens|중부|꽃|풀밭의 흰 꽃으로 꽃반지와 꽃목걸이를 만들어요.",
+"때죽나무|Styrax japonicus|중부|꽃|흰 종 모양 꽃이 가지 아래로 조롱조롱 매달려요.",
+"귤나무|Citrus unshiu|제주|꽃|귤밭에 흰 꽃이 피면 섬 가득 향이 퍼져요.",
+"작약|Paeonia lactiflora|중부|꽃|모란과 닮았지만 겨울에 땅 위 줄기가 죽는 풀이에요.",
+"층층나무|Cornus controversa|중부|꽃|가지가 층층이 뻗고 그 위로 흰 꽃이 평평하게 피어요.",
+"미나리아재비|Ranunculus japonicus|중부|꽃|윤기 나는 노란 꽃잎이 햇빛에 반짝여요.",
+"찔레꽃|Rosa multiflora|중부|꽃|우리 들장미로, 흰 꽃에서 은은한 향이 나요.",
+"붓꽃|Iris sanguinea|중부|꽃|꽃봉오리가 먹물 묻힌 붓을 닮았어요.",
+"해당화|Rosa rugosa|중부|꽃|바닷가 모래땅에 진분홍 꽃이 피어요.",
+"인동덩굴|Lonicera japonica|중부|꽃|흰 꽃이 피었다가 노랗게 변해 금은화라고도 해요.",
+"장미|Rosa hybrida|중부|꽃|오월 담장을 붉게 덮는 꽃의 여왕이에요.",
+"고추나무|Staphylea bumalda|중부|꽃|잎이 고춧잎을 닮았고, 흰 꽃이 모여 피어요.",
+"함박꽃나무|Magnolia sieboldii|중부|꽃|산목련이라고도 하며, 고개 숙인 흰 꽃이 향기로워요."
+],
+// 6월
+[
+"산딸나무|Cornus kousa|중부|꽃|흰 꽃잎처럼 보이는 네 장은 사실 꽃을 감싼 포예요.",
+"쥐똥나무|Ligustrum obtusifolium|중부|꽃|울타리에 흰 꽃이 피면 향이 진하고, 열매는 쥐똥을 닮았어요.",
+"개양귀비|Papaver rhoeas|중부|꽃|얇은 붉은 꽃잎이 바람에 하늘거려요.",
+"수레국화|Centaurea cyanus|중부|꽃|깊고 푸른 꽃이 수레바퀴처럼 피어요.",
+"고광나무|Philadelphus schrenkii|중부|꽃|네 장의 흰 꽃잎이 모여 피고 향이 좋아요.",
+"꿀풀|Prunella vulgaris var. lilacina|중부|꽃|자줏빛 꽃을 쏙 뽑아 빨면 단맛이 나요.",
+"큰금계국|Coreopsis lanceolata|중부|꽃|길가와 강둑을 노랗게 물들여요.",
+"밤나무|Castanea crenata|중부|꽃|긴 꽃이삭이 하얗게 늘어지고 냄새가 짙어요.",
+"감자|Solanum tuberosum|중부|꽃|감자밭에 흰색·연보라 꽃이 피어요.",
+"개망초|Erigeron annuus|중부|꽃|달걀부침 같은 작은 꽃이 빈터를 하얗게 덮어요.",
+"꽃창포|Iris ensata var. spontanea|중부|꽃|물가에 자줏빛 큰 꽃이 피고 꽃잎 밑에 노란 무늬가 있어요.",
+"엉겅퀴|Cirsium japonicum var. maackii|중부|꽃|가시 돋은 잎 위로 자줏빛 꽃이 피어요.",
+"석류나무|Punica granatum|남부|꽃|주홍 꽃이 지면 보석 같은 씨앗을 품은 열매가 맺혀요.",
+"패랭이꽃|Dianthus chinensis|중부|꽃|꽃잎 끝이 톱니처럼 갈라진 분홍 꽃이에요.",
+"접시꽃|Alcea rosea|중부|꽃|키 큰 줄기를 따라 접시 같은 넓은 꽃이 아래부터 피어 올라가요.",
+"초롱꽃|Campanula punctata|중부|꽃|초롱처럼 생긴 꽃이 아래를 향해 매달려요.",
+"산수국|Hydrangea serrata|중부|꽃|가장자리 큰 꽃은 씨를 맺지 못하고 곤충을 부르는 헛꽃이에요.",
+"노각나무|Stewartia koreana|중부|꽃|얼룩덜룩한 줄기에 동백 닮은 흰 꽃이 피어요.",
+"치자나무|Gardenia jasminoides|남부|꽃|흰 꽃에서 진한 향이 나고, 열매로 노란 물을 들여요.",
+"섬초롱꽃|Campanula takesimana|중부|꽃|울릉도가 고향인 우리 특산 초롱꽃이에요.",
+"큰까치수염|Lysimachia clethroides|중부|꽃|흰 꽃이삭이 한쪽으로 휘어 강아지 꼬리 같아요.",
+"털중나리|Lilium amabile|중부|꽃|주홍 꽃잎이 뒤로 말리고 잎과 줄기에 털이 있어요.",
+"라벤더|Lavandula angustifolia|중부|꽃|보라 꽃이삭에서 상쾌한 향이 나요.",
+"수국|Hydrangea macrophylla|중부|꽃|흙의 성질에 따라 꽃 색이 파랑이나 분홍으로 달라져요.",
+"자귀나무|Albizia julibrissin|중부|꽃|분홍 실 같은 꽃술이 부채처럼 펼쳐지고, 밤이면 잎이 접혀요.",
+"원추리|Hemerocallis fulva|중부|꽃|주황 꽃이 하루만 피고 지지만 날마다 새 꽃이 이어져요.",
+"개다래|Actinidia polygama|중부|잎|꽃 필 무렵 잎 일부가 하얗게 변해 곤충을 불러요.",
+"하늘나리|Lilium concolor var. partheneion|중부|꽃|다른 나리와 달리 붉은 꽃이 하늘을 향해 피어요.",
+"수련|Nymphaea tetragona|중부|꽃|낮에 피었다 저녁에 오므려 잠자는 연꽃이라 불려요.",
+"메꽃|Calystegia pubescens|중부|꽃|나팔꽃을 닮은 연분홍 꽃이 낮에 피어요."
+],
+// 7월
+[
+"모감주나무|Koelreuteria paniculata|중부|꽃|여름 초입 나무 끝에 노란 꽃이 원뿔처럼 피어요.",
+"하늘말나리|Lilium tsingtauense|중부|꽃|돌려난 잎 위로 주황 꽃이 하늘을 보고 피어요.",
+"범부채|Iris domestica|중부|꽃|주황 꽃잎에 표범 같은 점무늬가 있고 잎이 부채처럼 펼쳐져요.",
+"동자꽃|Lychnis cognata|중부|꽃|산속 그늘에 주홍 꽃이 피고 동자승 이야기가 전해져요.",
+"능소화|Campsis grandiflora|중부|꽃|담장을 타고 오른 덩굴에 주황 나팔 꽃이 늘어져요.",
+"닭의장풀|Commelina communis|중부|꽃|파란 꽃잎 두 장이 귀처럼 솟고, 아침에 피어 낮에 오므려요.",
+"도라지|Platycodon grandiflorus|중부|꽃|풍선처럼 부푼 봉오리가 터지며 별 모양 꽃이 피어요.",
+"노루오줌|Astilbe rubra|중부|꽃|분홍 꽃이삭이 깃털처럼 솟아요.",
+"물레나물|Hypericum ascyron|중부|꽃|노란 꽃잎이 바람개비처럼 비틀려 피어요.",
+"채송화|Portulaca grandiflora|중부|꽃|통통한 잎 사이로 볕 좋은 날 알록달록 꽃이 피어요.",
+"무궁화|Hibiscus syriacus|중부|꽃|여름부터 가을까지 날마다 새 꽃을 피우는 우리나라 꽃이에요.",
+"참나리|Lilium lancifolium|중부|꽃|주황 꽃잎에 검은 점이 있고, 잎겨드랑이에 까만 주아가 달려요.",
+"분꽃|Mirabilis jalapa|중부|꽃|저녁에 피는 꽃으로, 까만 씨 속에 하얀 분가루가 들어 있어요.",
+"봉선화|Impatiens balsamina|중부|꽃|꽃잎을 찧어 손톱에 붉은 물을 들여요.",
+"연꽃|Nelumbo nucifera|중부|꽃|진흙 속에서 자라도 맑은 분홍 꽃을 피워요.",
+"비비추|Hosta longipes|중부|꽃|꽃대를 따라 연보라 꽃이 한쪽으로 줄지어 피어요.",
+"노랑어리연꽃|Nymphoides peltata|중부|꽃|연못 위 둥근 잎 사이로 가장자리가 술처럼 갈라진 노란 꽃이 피어요.",
+"회화나무|Styphnolobium japonicum|중부|꽃|선비의 나무라 불리며, 연노랑 꽃이 떨어져 길을 덮어요.",
+"백일홍|Zinnia elegans|중부|꽃|꽃이 백 일 가까이 오래 피어 이런 이름이 붙었어요.",
+"나팔꽃|Ipomoea nil|중부|꽃|이른 아침에 피었다가 한낮이면 오므려요.",
+"배롱나무|Lagerstroemia indica|중부|꽃|여름 내내 붉은 꽃이 이어져 목백일홍이라 불려요.",
+"부처꽃|Lythrum anceps|중부|꽃|물가에 자홍색 꽃이삭이 길게 솟아요.",
+"맥문동|Liriope muscari|중부|꽃|그늘 화단에 연보라 꽃이삭이 올라와요.",
+"해바라기|Helianthus annuus|중부|꽃|자잘한 꽃 수백 송이가 모여 커다란 한 송이를 이뤄요.",
+"달맞이꽃|Oenothera biennis|중부|꽃|저녁에 노란 꽃이 피어 밤새 달을 맞이해요.",
+"금불초|Inula britannica var. japonica|중부|꽃|들판에 금빛 작은 꽃들이 피어요.",
+"칸나|Canna × generalis|중부|꽃|넓은 잎 위로 붉은 꽃이 강렬하게 피어요.",
+"사위질빵|Clematis apiifolia|중부|꽃|덤불을 덮는 덩굴에 흰 꽃이 소복이 피어요.",
+"맨드라미|Celosia argentea var. cristata|중부|꽃|닭 볏처럼 주름진 붉은 꽃이 피어요.",
+"싸리|Lespedeza bicolor|중부|꽃|자잘한 붉은 보라 꽃이 피고, 가지로 빗자루를 만들었어요.",
+"마타리|Patrinia scabiosifolia|중부|꽃|키 큰 줄기 끝에 노란 꽃이 우산처럼 퍼져요."
+],
+// 8월
+[
+"칡|Pueraria lobata|중부|꽃|덩굴 잎 아래 자줏빛 꽃이삭이 숨어 있고 포도 향이 나요.",
+"누리장나무|Clerodendrum trichotomum|중부|꽃|잎에서 누린내가 나지만 흰 꽃은 향기로워요.",
+"익모초|Leonurus japonicus|중부|꽃|마디마다 연분홍 꽃이 층층이 둘러 피어요.",
+"뻐꾹나리|Tricyrtis macropoda|중부|꽃|꽃잎에 뻐꾸기 가슴 같은 점무늬가 있어요.",
+"박주가리|Metaplexis japonica|중부|꽃|별 모양 꽃 안쪽에 흰 털이 보송해요.",
+"배초향|Agastache rugosa|중부|꽃|방아잎이라 불리며 보라 꽃이삭에서 향이 나요.",
+"옥잠화|Hosta plantaginea|중부|꽃|저녁에 옥비녀 같은 흰 꽃이 피고 향이 짙어요.",
+"계요등|Paederia foetida|중부|꽃|흰 꽃 속이 자줏빛이고, 잎을 비비면 냄새가 나요.",
+"가시연꽃|Euryale ferox|중부|꽃|가시 돋은 커다란 잎을 뚫고 자줏빛 꽃이 올라와요.",
+"상사화|Lycoris squamigera|중부|꽃|잎이 다 진 뒤에 꽃이 피어 잎과 꽃이 만나지 못해요.",
+"벌개미취|Aster koraiensis|중부|꽃|우리나라에만 사는 들국화로, 연보라 꽃이 길가를 채워요.",
+"이질풀|Geranium thunbergii|중부|꽃|작은 분홍 꽃이 피고, 배앓이에 쓰던 약초예요.",
+"과꽃|Callistephus chinensis|중부|꽃|동요로 친숙한 꽃으로, 우리나라 북부가 고향이에요.",
+"무릇|Barnardia japonica|중부|꽃|분홍 꽃이 꽃대 끝에 이삭처럼 모여 피어요.",
+"금강초롱꽃|Hanabusaya asiatica|중부|꽃|우리나라에만 사는 꽃으로, 보랏빛 초롱이 높은 산에 피어요.",
+"물옥잠|Monochoria korsakowii|중부|꽃|논과 연못에 파란 보랏빛 꽃이 피어요.",
+"둥근이질풀|Geranium koreanum|중부|꽃|진분홍 꽃잎에 짙은 줄무늬가 있어요.",
+"참취|Aster scaber|중부|꽃|봄엔 나물로 먹고 늦여름엔 흰 꽃이 피어요.",
+"물봉선|Impatiens textorii|중부|꽃|계곡에 자줏빛 꽃이 피고, 익은 열매는 건드리면 터져요.",
+"부추|Allium tuberosum|중부|꽃|흰 별 같은 꽃이 둥글게 모여 피어요.",
+"메밀|Fagopyrum esculentum|중부|꽃|흰 꽃이 소금을 뿌린 듯 밭을 덮어요.",
+"큰꿩의비름|Hylotelephium spectabile|중부|꽃|통통한 잎 위에 분홍 꽃이 평평하게 모여요.",
+"층꽃나무|Caryopteris incana|남부|꽃|보라 꽃이 층층이 돌려 피어요.",
+"고마리|Persicaria thunbergii|중부|꽃|물가를 덮으며 끝이 분홍인 흰 꽃이 별사탕처럼 모여요.",
+"며느리밑씻개|Persicaria senticosa|중부|꽃|줄기에 잔가시가 있고 분홍 꽃이 동그랗게 모여요.",
+"부용|Hibiscus mutabilis|남부|꽃|아침엔 희다가 저녁이면 붉게 변하는 큰 꽃이에요.",
+"수크령|Pennisetum alopecuroides|중부|이삭|길가에 검붉은 이삭이 병 닦는 솔처럼 솟아요.",
+"여뀌|Persicaria hydropiper|중부|꽃|물가에 자잘한 꽃이삭이 늘어지고 잎이 매워요.",
+"유홍초|Ipomoea quamoclit|중부|꽃|실 같은 잎 사이로 별 모양 붉은 꽃이 피어요.",
+"짚신나물|Agrimonia pilosa|중부|꽃|노란 꽃이 이삭처럼 피고 열매가 옷에 잘 붙어요.",
+"루드베키아|Rudbeckia hirta|중부|꽃|노란 꽃잎 가운데 까만 눈동자 같은 꽃이 있어요."
+],
+// 9월
+[
+"잔대|Adenophora triphylla var. japonica|중부|꽃|보랏빛 종 모양 꽃이 층층이 달려요.",
+"솔체꽃|Scabiosa tschiliensis|중부|꽃|높은 산 풀밭에 연보라 꽃이 바늘꽂이처럼 피어요.",
+"송이풀|Pedicularis resupinata|중부|꽃|자줏빛 꽃이 줄기 끝에 비틀린 모양으로 모여 피어요.",
+"들깨|Perilla frutescens|중부|꽃|흰 꽃이삭이 피면 밭 가득 깻잎 향이 번져요.",
+"천일홍|Gomphrena globosa|중부|꽃|동그란 꽃이 말려도 색이 오래가요.",
+"미역취|Solidago virgaurea subsp. asiatica|중부|꽃|산길에 노란 꽃이삭이 피어요.",
+"깨꽃|Salvia splendens|중부|꽃|샐비어라고도 하며, 붉은 꽃을 뽑아 빨면 꿀이 나와요.",
+"투구꽃|Aconitum jaluense|중부|꽃|투구를 닮은 보라 꽃이지만 독이 강해요.",
+"꽃댕강나무|Abelia × grandiflora|중부|꽃|울타리에 작은 흰 꽃이 오래 피어요.",
+"메리골드|Tagetes patula|중부|꽃|주황·노랑 꽃이 피고 냄새로 벌레를 쫓아요.",
+"개여뀌|Persicaria longiseta|중부|꽃|빨간 꽃이삭을 훑어 소꿉장난 팥밥을 지었어요.",
+"코스모스|Cosmos bipinnatus|중부|꽃|가을 길가에서 분홍·흰 꽃이 바람에 흔들려요.",
+"물매화|Parnassia palustris|중부|꽃|흰 꽃 안에 구슬 달린 헛수술이 반짝여요.",
+"이고들빼기|Crepidiastrum denticulatum|중부|꽃|작은 노란 꽃이 산길에 피어요.",
+"꽃무릇|Lycoris radiata|남부|꽃|잎 없이 솟은 붉은 꽃이 숲 바닥을 덮어요.",
+"개미취|Aster tataricus|중부|꽃|키 큰 줄기 끝에 연보라 꽃이 무리 지어 피어요.",
+"뚱딴지|Helianthus tuberosus|중부|꽃|해바라기를 닮은 노란 꽃이 피고, 뿌리는 돼지감자예요.",
+"쑥부쟁이|Aster yomena|중부|꽃|연보라 들국화로, 가을 들판을 수놓아요.",
+"자주쓴풀|Swertia pseudochinensis|중부|꽃|보랏빛 줄무늬 꽃이 피고 맛이 아주 써요.",
+"금목서|Osmanthus fragrans var. aurantiacus|남부|꽃|주황 작은 꽃에서 달콤한 향이 멀리 퍼져요.",
+"핑크뮬리|Muhlenbergia capillaris|중부|이삭|분홍 이삭이 안개처럼 들판을 덮어요.",
+"구절초|Chrysanthemum zawadskii var. latilobum|중부|꽃|흰 들국화로, 음력 구월 구일 무렵 꺾어 약으로 썼어요.",
+"억새|Miscanthus sinensis var. purpurascens|중부|이삭|산등성이에 은빛 이삭이 출렁여요.",
+"갈대|Phragmites australis|중부|이삭|물가에 갈색 이삭이 무성하게 흔들려요.",
+"고려엉겅퀴|Cirsium setidens|중부|꽃|곤드레라고 불리는 나물로, 자줏빛 꽃이 피어요.",
+"참싸리|Lespedeza cyrtobotrya|중부|꽃|짧은 꽃송이가 잎겨드랑이에 붙어 피어요.",
+"노랑코스모스|Cosmos sulphureus|중부|꽃|주황과 노랑 꽃이 피는 코스모스예요.",
+"꽃범의꼬리|Physostegia virginiana|중부|꽃|꽃을 옆으로 밀면 그 자리에 머물러요.",
+"은목서|Osmanthus fragrans|남부|꽃|흰 작은 꽃에서 은은한 향이 퍼져요.",
+"산부추|Allium thunbergii|중부|꽃|자줏빛 꽃이 공처럼 둥글게 모여 피어요."
+],
+// 10월
+[
+"바위솔|Orostachys japonica|중부|꽃|바위나 기와 위에 자라 와송이라고도 하며, 탑처럼 꽃이 피어요.",
+"산박하|Isodon inflexus|중부|꽃|보라 입술 모양 꽃이 산길에 피어요.",
+"각시취|Saussurea pulchella|중부|꽃|분홍 자줏빛 꽃송이가 우산처럼 모여요.",
+"등골나물|Eupatorium japonicum|중부|꽃|흰빛 꽃송이가 보송하게 모여 피어요.",
+"이삭여뀌|Persicaria filiformis|중부|꽃|긴 꽃대에 빨간 꽃이 띄엄띄엄 달려요.",
+"꽃여뀌|Persicaria japonica|중부|꽃|물가에 희고 큼직한 여뀌꽃이 피어요.",
+"용담|Gentiana scabra|중부|꽃|파란 종 모양 꽃이 볕이 들 때만 열려요.",
+"수리취|Synurus deltoides|중부|꽃|떡에 넣던 나물로, 가을엔 자줏빛 꽃송이가 고개를 숙여요.",
+"산비장이|Serratula coronata subsp. insularis|중부|꽃|키 큰 줄기 끝에 자줏빛 꽃이 피어요.",
+"미국쑥부쟁이|Symphyotrichum pilosum|중부|꽃|작은 흰 들국화가 빈터를 덮어요.",
+"쓴풀|Swertia japonica|중부|꽃|흰 꽃잎에 자줏빛 줄이 있고, 씹으면 무척 써요.",
+"향유|Elsholtzia ciliata|중부|꽃|보라 꽃이 한쪽으로만 피는 이삭 모양이에요.",
+"멕시칸세이지|Salvia leucantha|중부|꽃|벨벳 같은 보라 꽃이삭이 늦가을까지 피어요.",
+"개쑥부쟁이|Aster meyendorffii|중부|꽃|연보라 들국화로, 꽃받침에 털이 많아요.",
+"좀딱취|Ainsliaea apiculata|남부|꽃|늦가을 숲속에 아주 작은 흰 꽃이 피어요.",
+"꽃향유|Elsholtzia splendens|중부|꽃|진보라 꽃이삭이 한쪽으로 가지런히 피고 향이 좋아요.",
+"갯쑥부쟁이|Aster hispidus|중부|꽃|바닷가와 들에 연보라 꽃이 피어요.",
+"둥근바위솔|Orostachys malacophylla|중부|꽃|바닷가 바위에서 흰 꽃탑을 세워요.",
+"감국|Chrysanthemum indicum|중부|꽃|노란 들국화로, 꽃을 말려 국화차를 우려요.",
+"해국|Aster spathulifolius|남부|꽃|바닷가 바위틈에 연보라 꽃이 피어요.",
+"산국|Chrysanthemum boreale|중부|꽃|감국보다 작은 노란 꽃이 다닥다닥 피어요.",
+"차나무|Camellia sinensis|남부|꽃|고개 숙인 흰 꽃에 노란 꽃술이 가득해요.",
+"국화|Chrysanthemum morifolium|중부|꽃|서리가 내려도 꿋꿋이 피어 사군자로 꼽혀요.",
+"털머위|Farfugium japonicum|남부|꽃|바닷가 윤나는 둥근 잎 위로 노란 꽃이 피어요.",
+"보리밥나무|Elaeagnus macrophylla|남부|꽃|가을에 은빛 꽃이 피고 이듬해 봄에 열매가 익어요.",
+"까마귀쪽나무|Litsea japonica|제주|꽃|바닷가 숲의 늘푸른나무로, 늦가을 연노랑 꽃이 피어요.",
+"꽈리|Physalis alkekengi|중부|열매|주홍 주머니 속에 둥근 열매가 들어 있어요.",
+"상수리나무|Quercus acutissima|중부|열매|도토리를 맺어 묵을 쑤고 다람쥐를 먹여요.",
+"모과나무|Pseudocydonia sinensis|중부|열매|울퉁불퉁한 노란 열매는 향이 좋아 차로 달여요.",
+"박|Lagenaria siceraria|중부|열매|지붕 위 둥근 박을 타서 바가지를 만들었어요.",
+"산사나무|Crataegus pinnatifida|중부|열매|빨간 열매에 하얀 점이 박혀 있어요."
+],
+// 11월
+[
+"송악|Hedera rhombea|남부|꽃|담을 타는 늘푸른 덩굴로, 늦가을 연둣빛 꽃에 벌이 모여요.",
+"은행나무|Ginkgo biloba|중부|단풍|부채꼴 잎이 노랗게 물들어 길을 덮어요.",
+"단풍나무|Acer palmatum|중부|단풍|손바닥 모양 잎이 붉게 물들어요.",
+"담쟁이덩굴|Parthenocissus tricuspidata|중부|단풍|벽을 덮은 잎이 붉게 물들고 검푸른 열매가 달려요.",
+"팔손이|Fatsia japonica|남부|꽃|여덟 갈래 큰 잎 위로 흰 꽃이 공처럼 모여요.",
+"하늘타리|Trichosanthes kirilowii|중부|열매|덩굴에 주황빛 둥근 열매가 매달려요.",
+"마가목|Sorbus commixta|중부|열매|높은 산에서 빨간 열매가 송이송이 익어요.",
+"화살나무|Euonymus alatus|중부|단풍|가지에 화살 깃 같은 날개가 있고 잎이 붉게 물들어요.",
+"배추|Brassica rapa subsp. pekinensis|중부|잎|속이 꽉 찬 배추로 온 가족이 김장을 해요.",
+"무|Raphanus sativus|중부|뿌리|서리 맞은 가을무는 달고 단단해요.",
+"비파나무|Eriobotrya japonica|남부|꽃|초겨울에 흰 꽃이 피고 이듬해 초여름 열매가 익어요.",
+"노박덩굴|Celastrus orbiculatus|중부|열매|노란 껍질이 갈라지며 주홍 씨앗이 드러나요.",
+"수세미오이|Luffa cylindrica|중부|열매|다 익어 마른 열매 속 그물 섬유로 설거지 수세미를 만들어요.",
+"구골나무|Osmanthus heterophyllus|남부|꽃|가시 돋은 잎 사이에 작은 흰 꽃이 향기를 내요.",
+"감나무|Diospyros kaki|중부|열매|까치밥으로 남겨 둔 감이 빈 가지에 붉게 매달려요.",
+"작살나무|Callicarpa japonica|중부|열매|보랏빛 구슬 같은 열매가 송이로 달려요.",
+"메타세쿼이아|Metasequoia glyptostroboides|중부|단풍|바늘잎이 적갈색으로 물들었다가 떨어져요.",
+"가막살나무|Viburnum dilatatum|중부|열매|빨간 열매가 송이로 모여 달려요.",
+"애기동백|Camellia sasanqua|남부|꽃|동백보다 일찍 피고 꽃잎이 한 장씩 흩어져 떨어져요.",
+"청미래덩굴|Smilax china|중부|열매|빨간 열매가 달리고, 잎으로 망개떡을 싸요.",
+"댕댕이덩굴|Cocculus orbiculatus|중부|열매|포도송이 같은 검푸른 열매가 달려요.",
+"목화|Gossypium|중부|솜|문익점이 들여온 목화, 열매가 터지면 하얀 솜이 부풀어 나와요.",
+"한란|Cymbidium kanran|제주|꽃|한라산 숲에서 늦가을부터 꽃을 피우는 귀한 우리 난이에요.",
+"배풍등|Solanum lyratum|중부|열매|덩굴에 윤나는 빨간 열매가 달려요.",
+"탱자나무|Poncirus trifoliata|중부|열매|가시 울타리에 노란 열매가 익고 향이 좋아요.",
+"멀구슬나무|Melia azedarach|남부|열매|잎 진 가지에 노란 구슬 열매가 남아요.",
+"사철나무|Euonymus japonicus|중부|열매|분홍 열매껍질이 벌어지며 주홍 씨앗이 나와요.",
+"유자|Citrus junos|남부|열매|노랗게 익은 유자로 겨울 유자차를 담가요.",
+"양버즘나무|Platanus occidentalis|중부|열매|잎 진 가지에 방울 같은 열매가 겨우내 매달려요.",
+"부들|Typha orientalis|중부|이삭|소시지 같은 이삭이 터지며 솜털 씨가 날려요."
+],
+// 12월
+[
+"까마귀밥나무|Ribes fasciculatum var. chinense|중부|열매|잎 진 가지에 빨간 열매가 조롱조롱 남아요.",
+"낙상홍|Ilex serrata|중부|열매|잎이 다 지면 빨간 열매만 가지를 덮어요.",
+"남천|Nandina domestica|남부|열매|붉게 물든 잎과 빨간 열매 송이로 겨울 정원을 밝혀요.",
+"피라칸타|Pyracantha|중부|열매|가시 가지에 주홍 열매가 다닥다닥 달려요.",
+"수선화|Narcissus tazetta var. chinensis|제주|꽃|금잔옥대라 불리며, 제주 바닷가에서 한겨울에 피어요.",
+"시금치|Spinacia oleracea|남부|잎|바닷바람 맞으며 땅에 붙어 자란 겨울 시금치는 달아요.",
+"칠엽수|Aesculus turbinata|중부|겨울눈|큼직한 겨울눈이 끈적한 진으로 덮여 추위를 막아요.",
+"자작나무|Betula platyphylla|중부|줄기|하얀 껍질이 눈 덮인 숲에서 더 환하게 빛나요.",
+"백량금|Ardisia crenata|제주|열매|늘푸른 잎 아래 빨간 열매가 겨우내 달려 있어요.",
+"게발선인장|Schlumbergera truncata|실내|꽃|게 다리 같은 마디 끝에 분홍 꽃이 피어요.",
+"먼나무|Ilex rotunda|제주|열매|제주 길가에서 겨우내 빨간 열매가 나무를 덮어요.",
+"왕대|Phyllostachys reticulata|남부|잎|눈 속에서도 푸른 대나무는 꿋꿋함의 상징이에요.",
+"마삭줄|Trachelospermum asiaticum|남부|잎|늘푸른 덩굴 잎이 겨울 추위에 붉게 물들어요.",
+"자금우|Ardisia japonica|제주|열매|숲 바닥에 낮게 자라며 빨간 열매가 달려요.",
+"시클라멘|Cyclamen persicum|실내|꽃|꽃잎을 뒤로 젖힌 꽃이 겨울 창가에서 피어요.",
+"잣나무|Pinus koraiensis|중부|열매|큰 솔방울 같은 잣송이 속에 고소한 잣이 들어 있어요.",
+"향나무|Juniperus chinensis|중부|잎|사철 푸르고 향이 좋아 제사 향으로 썼어요.",
+"측백나무|Platycladus orientalis|중부|잎|납작한 잎이 손바닥처럼 세로로 펼쳐져요.",
+"동백나무|Camellia japonica|남부|꽃|붉은 꽃이 통째로 뚝 떨어져 땅 위에서 한 번 더 피어요.",
+"솔이끼|Polytrichum commune|중부|잎|겨울 숲 바닥에서도 초록 융단을 이뤄요.",
+"전나무|Abies holophylla|중부|잎|곧게 자라는 늘푸른나무로, 오래된 절 숲길에 많아요.",
+"팥|Vigna angularis|중부|씨앗|동짓날 붉은 팥죽을 쑤어 나쁜 기운을 쫓았어요.",
+"포인세티아|Euphorbia pulcherrima|실내|포엽|붉은 것은 꽃잎이 아닌 잎이고, 진짜 꽃은 가운데 작게 있어요.",
+"구상나무|Abies koreana|제주|잎|한라산에 사는 우리 특산 나무로, 크리스마스트리로 세계에 퍼졌어요.",
+"호랑가시나무|Ilex cornuta|남부|열매|뾰족한 잎과 빨간 열매로 성탄 장식에 쓰여요.",
+"겨우살이|Viscum coloratum|중부|열매|높은 가지에 새 둥지처럼 붙어 겨울에도 푸르고, 노란 열매를 맺어요.",
+"주목|Taxus cuspidata|중부|잎|살아 천 년, 죽어 천 년이라 불리는 늘푸른나무예요.",
+"조릿대|Sasa borealis|중부|잎|산 숲 바닥을 덮는 작은 대나무로, 눈 속에서도 푸르러요.",
+"비자나무|Torreya nucifera|제주|잎|제주 비자림에 오래된 나무들이 숲을 이뤄요.",
+"녹나무|Cinnamomum camphora|제주|잎|잎을 비비면 장뇌 향이 나는 늘푸른 큰 나무예요.",
+"소나무|Pinus densiflora|중부|잎|날이 추워진 뒤에야 소나무의 푸름을 안다는 세한도의 나무예요."
+]
+];
+
+const LEN=[31,29,31,30,31,30,31,31,30,31,30,31];
+const WD=['일','월','화','수','목','금','토'];
+const SEASON=m=>[2,3,4].includes(m)?'봄':[5,6,7].includes(m)?'여름':[8,9,10].includes(m)?'가을':'겨울';
+const $=id=>document.getElementById(id);
+let cur={m:0,d:0}, calM=0;
+
+function todayMD(){const t=new Date();return {m:t.getMonth(),d:t.getDate()-1};}
+function entry(m,d){const p=MONTHS[m][d].split('|');return {name:p[0],sci:p[1],place:p[2],kind:p[3],desc:p[4]};}
+function step(md,k){let {m,d}=md;d+=k;
+  while(d<0){m=(m+11)%12;d+=LEN[m];}
+  while(d>=LEN[m]){d-=LEN[m];m=(m+1)%12;}
+  return {m,d};}
+function isLeap(y){return (y%4===0&&y%100!==0)||y%400===0}
+
+function render(dir){
+  const e=entry(cur.m,cur.d), y=new Date().getFullYear();
+  document.body.dataset.season=SEASON(cur.m);
+  $('month').textContent=(cur.m+1)+'월';
+  $('day').textContent=cur.d+1;
+  if(cur.m===1&&cur.d===28&&!isLeap(y)) $('wday').textContent='윤년에만 오는 날';
+  else $('wday').textContent=WD[new Date(y,cur.m,cur.d+1).getDay()]+'요일';
+  $('name').textContent=e.name; $('sci').textContent=e.sci;
+  $('place').textContent=e.place; $('kind').textContent=e.kind;
+  $('desc').textContent=e.desc;
+  const t=todayMD(); $('goToday').disabled=(t.m===cur.m&&t.d===cur.d);
+  const c=$('card'); c.classList.remove('flipL','flipR'); if(dir){void c.offsetWidth;c.classList.add(dir>0?'flipR':'flipL');}
+  const h='#'+String(cur.m+1).padStart(2,'0')+String(cur.d+1).padStart(2,'0');
+  if(location.hash!==h) history.replaceState(null,'',h);
+  fitName();
+}
+// 이름이 길면 한 줄에 들어가도록 글자 크기를 줄이기
+function fitName(){const n=$('name');n.style.fontSize='';const max=n.parentElement.clientWidth*0.92;
+  let fs=parseFloat(getComputedStyle(n).fontSize);n.style.whiteSpace='nowrap';
+  while(n.scrollWidth>max&&fs>16){fs-=1;n.style.fontSize=fs+'px';}}
+function go(k){cur=step(cur,k);render(k);}
+
+function fromHash(){const m=location.hash.match(/^#(\d{2})(\d{2})$/);if(!m)return null;
+  const mm=+m[1]-1,dd=+m[2]-1;return (mm>=0&&mm<12&&dd>=0&&dd<LEN[mm])?{m:mm,d:dd}:null;}
+
+/* 달력 서랍 */
+function buildMonths(){$('months').innerHTML=LEN.map((_,i)=>`<button data-m="${i}">${i+1}월</button>`).join('');
+  $('months').onclick=e=>{const b=e.target.closest('button');if(b){calM=+b.dataset.m;buildDays();}};}
+function buildDays(){
+  [...$('months').children].forEach((b,i)=>b.classList.toggle('on',i===calM));
+  const t=todayMD();let h='';
+  for(let d=0;d<LEN[calM];d++){const e=entry(calM,d);
+    const cls=(calM===cur.m&&d===cur.d?'on ':'')+(calM===t.m&&d===t.d?'now':'');
+    h+=`<button class="${cls}" data-d="${d}" title="${e.name}"><span class="n">${d+1}</span><span class="f">${e.name}</span></button>`;}
+  $('days').innerHTML=h;
+  // 꽃 이름이 칸에 한 줄로 들어가도록 글자 크기 줄이기
+  requestAnimationFrame(()=>$('days').querySelectorAll('.f').forEach(f=>{let fs=parseFloat(getComputedStyle(f).fontSize);
+    const max=f.parentElement.clientWidth-6;f.style.maxWidth='none';
+    while(f.getBoundingClientRect().width>max&&fs>8){fs-=.5;f.style.fontSize=fs+'px';}f.style.maxWidth='';}));}
+$('days').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=(cur.m===calM&&+b.dataset.d===cur.d)?0:1;
+  cur={m:calM,d:+b.dataset.d};closeCal();render(k);};
+function openCal(){calM=cur.m;buildDays();$('drawer').classList.add('open');$('drawer').setAttribute('aria-hidden','false');}
+function closeCal(){$('drawer').classList.remove('open');$('drawer').setAttribute('aria-hidden','true');}
+$('openCal').onclick=openCal; $('closeCal').onclick=closeCal;
+$('drawer').onclick=e=>{if(e.target.id==='drawer')closeCal();};
+
+$('prev').onclick=$('prevS').onclick=()=>go(-1);
+$('next').onclick=$('nextS').onclick=()=>go(1);
+$('goToday').onclick=()=>{const t=todayMD();const k=(t.m*40+t.d)>(cur.m*40+cur.d)?1:-1;cur=t;render(k);};
+document.addEventListener('keydown',e=>{if($('drawer').classList.contains('open')){if(e.key==='Escape')closeCal();return;}
+  if(e.key==='ArrowLeft')go(-1);else if(e.key==='ArrowRight')go(1);});
+// 밀어서 넘기기
+let sx=null,sy=0;
+$('stage').addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;});
+$('stage').addEventListener('pointerup',e=>{if(sx===null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.3)go(dx<0?1:-1);});
+window.addEventListener('resize',fitName);
+window.addEventListener('hashchange',()=>{const h=fromHash();if(h&&(h.m!==cur.m||h.d!==cur.d)){cur=h;render(0);}});
+
+buildMonths();
+cur=fromHash()||todayMD();
+render(0);
+if(document.fonts)document.fonts.ready.then(fitName);
+</script>
+</body>
+</html>
